@@ -71,4 +71,5 @@ Live WhatsApp testing was blocked when inspected because the test control reques
 
 Add screenshots of the three-agent list, Intake functions, diagnostic canvas, resolution canvas, and Contact custom fields. Include an actual test conversation and its resulting Contact updates when available. Use demo records or redact personal details in screenshots.
 
-The recording should show the configured UI and explain the backend limitation accurately. Update this README with any newly completed integrations and observed test results before submission.
+The recording should show the configured UI and explain the backend limitation accurately. Update this README with any newly completed integrations and observed test results before submission. <img width="1335" height="646" alt="image" src="https://github.com/user-attachments/assets/e9c16ce8-7215-4eb2-9aa3-95b7c437b626" />
+
