@@ -1,75 +1,87 @@
-# Kipps-Workflow
-# SignalSaathi
+# SignalSaathi — AI-powered telecom support on WhatsApp
 
-A WhatsApp telecom customer-support prototype built with Kipps.AI for the Customer Support hackathon track.
+**Kipps.AI Hackathon · Customer Support track**
 
-**Demo video**
+SignalSaathi is a WhatsApp customer-support prototype that classifies telecom issues, collects structured details, records case state in Kipps Contacts and routes unresolved issues to human support. It is designed to avoid fabricated diagnoses, false promises and premature case closure.
 
-Add the YouTube demo link here before submitting. The walkthrough should be no longer than five minutes.
+## The problem
 
-**The problem**
+Telecom customers frequently need help with failed recharges, missing plan benefits, poor connectivity, unexpected charges and account requests. Repeated questions and incomplete handoffs make support slow and frustrating. SignalSaathi aims to collect the right information once and provide support staff with clearer case context.
 
-Telecom customers need help with failed recharges, missing plan benefits, poor connectivity, unexpected charges, and account requests. Repeated questions and incomplete handoffs make support frustrating. SignalSaathi organises issue collection, case records, and escalation so a support person can continue with the information already gathered.
+## How we used Kipps.AI
 
-**How we used Kipps.AI**
-
-We configured three WhatsApp agents in the Kipps.AI dashboard.
-
-| Agent | Type | Responsibility |
+| Agent | Type | Configured responsibility |
 | --- | --- | --- |
-| Intake Agent | WhatsApp AI Agent | Understands the complaint and invokes the configured flow-routing functions. Its prompt supports English, Hindi, and Hinglish. |
-| Triage and Diagnostic Agent | WhatsApp Flow Agent | Collects details by issue category, updates Contact fields, and hands the case to a person when automated checks are unavailable. |
-| Resolution Agent | WhatsApp Flow Agent | Provides confirmation choices, updates the case status, and includes a waiting branch and human handoff. |
+| Intake Agent | WhatsApp AI Agent | Understands the complaint, clarifies missing information and routes eligible requests. The saved prompt supports English, Hindi and Hinglish. |
+| Triage and Diagnostic Agent | WhatsApp Flow Agent | Presents a nine-category menu, captures relevant information, configures Contact updates and hands cases to a person when automated checks are unavailable. |
+| Resolution Agent | WhatsApp Flow Agent | Provides support and confirmation choices, Contact status updates, five-minute wait/timeout paths, End Chat and human handoff. |
 
-The Intake Agent has two Jump to Flow functions named `jump_to_diagnostic_flow` and `jump_to_resolution_flow`. Each function must be configured with its intended target flow and landing node. Function creation alone does not prove that the entire conversation works across all three agents.
+### Verified routing configuration (24 December 2026)
 
-**Contacts and case information**
+| Intake Jump to Flow function | Target | Landing node | Immediate execution |
+| --- | --- | --- | --- |
+| `jump_to_diagnostic_flow` | Triage and Diagnostic Agent | Welcome Text Message (`node_2`) | Enabled |
+| `jump_to_resolution_flow` | Resolution Agent | Conversation Start (`start-1`) | Enabled |
 
-Five Text custom fields were created in Kipps Contacts.
+The functions and destinations are saved in the dashboard. This does not establish that a real conversation has invoked them successfully. The Intake prompt requires confirmed diagnostic findings before invoking Resolution; the current triage flow ends with human handoff and has no return to Intake. The complete three-agent journey is therefore not established.
 
-- Issue Category
-- Case ID
-- Case status
-- Diagnostic summary
-- Follow-up status
+### Configured workflow
 
-The diagnostic flow contains Update Contact nodes for the category and review status. The resolution flow contains updates for customer-confirmed closure or pending human review. Case ID generation has not been verified.
+1. Intake identifies the complaint and is instructed to invoke the diagnostic flow.
+2. The diagnostic welcome message warns against sharing OTPs, PINs or passwords; the customer selects a category: recharge/payment, network/signal, data, billing, plan/expiry, SIM/eSIM/porting, roaming, unwanted services or other.
+3. Each category leads to a specific Text Input and Issue Category update. All branches converge on an open-case update and Human Handoff. The fallback explicitly states that no diagnostic check was performed.
+4. Resolution is configured separately: Need support goes to an open-case update and handoff. Confirm resolution waits five minutes for a reply; a reply opens Yes/No confirmation buttons with their own five-minute timeout.
+5. Yes, fixed is the only configured closure path. No, still an issue, no reply or confirmation timeout keeps the case open and hands off to support.
 
-**Current workflow**
+See the [Mermaid architecture diagram](docs/architecture.md) and [exact agent setup and flow connections](docs/agent-setup.md).
 
-The diagnostic flow contains a welcome message, a category menu, relevant text inputs, Contact updates, and a Human Handoff node. Categories include recharge, network, data usage, billing, plans, SIM/eSIM/porting, roaming, unwanted services, and other telecom issues.
+## Kipps Contacts
 
-The resolution flow contains support and confirmation choices, a five-minute waiting step, Contact updates, End Chat, and Human Handoff. The intended closure rule is that a customer must confirm the issue is fixed before the conversation is marked resolved.
+All five custom fields exist as Text fields.
 
-**Backend and implementation status**
+| Field | Configured use |
+| --- | --- |
+| Issue Category | Selected diagnostic category |
+| Case ID | Reserved for a reference; no generation or writer observed |
+| Case status | Open — pending human review, or Closed — customer confirmed fixed |
+| Diagnostic summary | No diagnostic check performed; details collected for human review. |
+| Follow-up status | Awaiting support review, or Customer confirmed resolution |
 
-This prototype was configured through the Kipps.AI dashboard. No custom telecom backend or API-based recharge, outage, ticket-creation, or account-correction endpoint was verified in the inspected flows. The diagnostic fallback explicitly tells the customer that an automated check could not be performed and transfers the case for human review.
+These are Contact fields, not a separate ticketing system. Flow nodes are configured to write four of them; actual Contact changes and Case ID generation are not verified.
 
-Live WhatsApp testing was blocked when inspected because the test control requested WhatsApp integration configuration. Complete message delivery, timed follow-up behavior, and the full three-agent journey remain to be verified. A diagnostic return to the Intake AI is needed before that AI can invoke the Resolution flow.
+## Implementation and evidence
 
-**Setup outline**
+| Status | What it means |
+| --- | --- |
+| **Configured in dashboard** | Three saved agents, both Jump to Flow functions and their targets/settings, nine connected diagnostic branches, Contact schema and update nodes, Human Handoff, resolution confirmation, timers and closure paths were inspected. |
+| **Test verified** | No runtime test has been accepted as verified during this audit. |
+| **Planned / blocked** | Telecom API integration, verified diagnostic results, diagnostic return to Intake, Case ID generation and end-to-end verification. |
 
-1. Create one WhatsApp AI Agent and two WhatsApp Flow Agents in Kipps.AI.
-2. Add the five Text custom fields listed above in Contacts.
-3. Configure the Intake instructions and both Jump to Flow functions.
-4. Build the category, input, Contact update, and handoff nodes in the diagnostic flow.
-5. Build confirmation, Contact update, waiting, closure, and handoff paths in the resolution flow.
-6. Complete the WhatsApp integration and associate the entry conversation with Intake.
-7. Verify routing and Contact updates using a demo conversation before claiming a working end-to-end result.
+Neither inspected flow contains an API / Webhook or Jump to AI node. No backend recharge/payment, outage, account, plan or billing check, ticket creation, refund, or correction was demonstrated. The Test WhatsApp Agent controls were disabled during inspection; current integration readiness and successful message delivery remain unverified. This repository documents a dashboard-built prototype, not a locally runnable custom backend.
 
-**Test checklist**
+Full evidence matrix: [implementation status](docs/implementation-status.md). Runtime scenarios: [test plan](docs/test-plan.md).
 
-- Send a recharge complaint and verify that the diagnostic flow starts.
-- Select the recharge category, enter demo details, and inspect the Contact updates.
-- Verify that missing diagnostic data produces an honest explanation and human handoff.
-- Test a network complaint and an unclear complaint.
-- In the Resolution flow, test both customer-confirmed closure and unresolved escalation.
-- Wait for the configured timeout and verify its actual outcome. Silence must not be recorded as customer-confirmed resolution.
-- Verify that the agent does not invent a payment result, outage, ticket number, or completed correction.
+## Setup
 
-**Submission evidence**
+1. In Kipps.AI, create Intake as an AI WhatsApp Agent and Triage and Diagnostic plus Resolution as Flow WhatsApp Agents.
+2. In Contacts → Custom Fields, add the five Text fields listed above.
+3. Apply the [saved Intake prompt](prompts/intake-agent.txt), then configure both Jump to Flow functions with the targets and immediate execution shown above.
+4. Build and connect the category input, Contact updates and human handoff using the [agent setup guide](docs/agent-setup.md). Implement Resolution's support, confirmation, wait, timeout, open and closed paths.
+5. Configure an authorized WhatsApp integration and associate the entry conversation with Intake. Use only synthetic demo data; never include credentials in the repository.
+6. Execute the [test plan](docs/test-plan.md) using a designated test contact; capture privacy-reviewed evidence. For full automation, first implement a verified result source and return path; do not invent API endpoints.
 
-Add screenshots of the three-agent list, Intake functions, diagnostic canvas, resolution canvas, and Contact custom fields. Include an actual test conversation and its resulting Contact updates when available. Use demo records or redact personal details in screenshots.
+## Demo and screenshots
 
-The recording should show the configured UI and explain the backend limitation accurately. Update this README with any newly completed integrations and observed test results before submission. <img width="1335" height="646" alt="image" src="https://github.com/user-attachments/assets/e9c16ce8-7215-4eb2-9aa3-95b7c437b626" />
-https://youtu.be/9vA2N3fvY8I?si=Bs9dt9p-fb7f8dI6
+- **Existing YouTube walkthrough:** [Kipps AI workflow demo](https://youtu.be/9vA2N3fvY8I?si=Bs9dt9p-fb7f8dI6). The page is reachable; the recording has not yet been reviewed for privacy or accepted as proof of live tests.
+- **Final privacy-reviewed demo:** pending confirmation. Aim for a 4–5 minute walkthrough of saved configuration, actual demo results if available, and current limitations.
+- **Screenshots:** pending privacy-safe replacements for the three-agent list, Intake function settings, diagnostic canvas, Resolution canvas, Contacts custom fields and actual test evidence. The previous agent-list image contained a readable private email and is not embedded here.
+
+Do not publish the original recording containing visible phone numbers. Redact customer numbers, private emails, secrets and unrelated conversations from all submitted evidence.
+
+## Repository guide
+
+- [Architecture](docs/architecture.md)
+- [Agent configuration](docs/agent-setup.md)
+- [Implementation status](docs/implementation-status.md)
+- [Test plan](docs/test-plan.md)
+- [Actual saved Intake prompt](prompts/intake-agent.txt)
