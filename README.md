@@ -54,7 +54,7 @@ These are Contact fields, not a separate ticketing system. Flow nodes are config
 | Status | What it means |
 | --- | --- |
 | **Configured in dashboard** | Three saved agents, both Jump to Flow functions and their targets/settings, nine connected diagnostic branches, Contact schema and update nodes, Human Handoff, resolution confirmation, timers and closure paths were inspected. |
-| **Test verified** | No runtime test has been accepted as verified during this audit. |
+| **Test verified** | Partial video evidence: a recharge complaint reaches the diagnostic welcome/menu, Recharge or payment selection, details prompt, demo reply and honest human-review fallback message. Function log, Contact writes and actual assignment are not verified. No complete test case is confirmed. |
 | **Planned / blocked** | Telecom API integration, verified diagnostic results, diagnostic return to Intake, Case ID generation and end-to-end verification. |
 
 Neither inspected flow contains an API / Webhook or Jump to AI node. No backend recharge/payment, outage, account, plan or billing check, ticket creation, refund, or correction was demonstrated. The Test WhatsApp Agent controls were disabled during inspection; current integration readiness and successful message delivery remain unverified. This repository documents a dashboard-built prototype, not a locally runnable custom backend.
@@ -72,8 +72,8 @@ Full evidence matrix: [implementation status](docs/implementation-status.md). Ru
 
 ## Demo and screenshots
 
-- **Existing YouTube walkthrough:** [Kipps AI workflow demo](https://youtu.be/9vA2N3fvY8I?si=Bs9dt9p-fb7f8dI6). The page is reachable; the recording has not yet been reviewed for privacy or accepted as proof of live tests.
-- **Final privacy-reviewed demo:** pending confirmation. Aim for a 4–5 minute walkthrough of saved configuration, actual demo results if available, and current limitations.
+- **Final YouTube demo (privacy-reviewed):** TODO — add a redacted replacement link before submission. The existing 4:06 walkthrough shows a visible phone number and private email, so its link is withheld from the current README. Its partial recharge-path evidence is documented without personal details in the [test plan](docs/test-plan.md).
+- Aim for a 4–5 minute walkthrough of saved configuration, actual demo results if available, and current limitations.
 - **Screenshots:** pending privacy-safe replacements for the three-agent list, Intake function settings, diagnostic canvas, Resolution canvas, Contacts custom fields and actual test evidence. The previous agent-list image contained a readable private email and is not embedded here.
 
 Do not publish the original recording containing visible phone numbers. Redact customer numbers, private emails, secrets and unrelated conversations from all submitted evidence.
