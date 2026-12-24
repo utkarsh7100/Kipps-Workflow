@@ -1,6 +1,6 @@
 # Agent setup
 
-Inspected in Kipps.AI on 24 December 2026 (India time). This is a record of the saved configuration. See [implementation status](implementation-status.md) for runtime evidence.
+Inspected in Kipps.AI on 24 December 2026 (India time). Rechecked against the active Intake prompt, both function dialogs, both saved canvases and their displayed connections. This is a record of dashboard configuration, not proof of execution. The existing Intake prompt file exactly matches the active saved instructions. See [implementation status](implementation-status.md) for runtime evidence.
 
 ## Intake Agent
 
@@ -11,7 +11,7 @@ Inspected in Kipps.AI on 24 December 2026 (India time). This is a record of the 
 | `jump_to_diagnostic_flow` | The telecom issue is clear. | Triage and Diagnostic Agent → Text Message (`node_2`), beginning “Thanks for contacting SignalSaathi.” This skips Conversation Start. |
 | `jump_to_resolution_flow` | Confirmed findings have returned and need an explanation or customer confirmation. | Resolution Agent → Start (`start-1`). |
 
-Both functions execute the landing node immediately. Intake's automatic handover on inactivity and AI follow-up when a customer goes quiet were off. The prompt describes a prerequisite for Resolution that the current diagnostic flow cannot meet.
+Both functions have **Execute the node immediately** enabled. Intake's automatic handover on inactivity and AI follow-up when a customer goes quiet were off. The prompt describes a prerequisite for Resolution that the current diagnostic flow cannot meet.
 
 ## Triage and Diagnostic Agent
 
@@ -29,7 +29,7 @@ Both functions execute the landing node immediately. Intake's automatic handover
 | Unwanted service | `unwanted_service_details` | Service and charge or message details |
 | Something else | `other_issue_details` | Short description |
 
-All nine category writes converge on one Update Contact node. It sets **Case status** to `Open — pending human review`, **Diagnostic summary** to `No diagnostic check performed; details collected for human review.` and **Follow-up status** to `Awaiting support review`. Human Handoff targets the workspace owner and tells the customer that no check ran. There is no API, Jump to AI, Resolution jump or separate timeout branch on this canvas.
+Verified canvas edges: start-1 → node_2 (welcome) → node_3 (menu). Recharge flows through node_4 → node_15; network through node_5 → node_16. Each of the nine detail-input branches reaches its corresponding category update, and all nine converge on shared Update Contact node_14 → Human Handoff node_13. It sets **Case status** to `Open — pending human review`, **Diagnostic summary** to `No diagnostic check performed; details collected for human review.` and **Follow-up status** to `Awaiting support review`. Human Handoff targets the workspace owner and tells the customer that no check ran. There is no API, Jump to AI, Resolution jump or separate timeout branch on this canvas.
 
 ## Resolution Agent
 
@@ -39,6 +39,8 @@ All nine category writes converge on one Update Contact node. It sets **Case sta
 - **Confirm resolution** asks the customer to reply and states that no result was retrieved or action performed. Delay / Nudge waits five minutes. Any reply during this interval opens a second question, “Is your issue fixed now?” Silence leads to the open-case update.
 - **Yes, fixed** sets **Case status** to `Closed — customer confirmed fixed` and **Follow-up status** to `Customer confirmed resolution`, then ends the chat.
 - **No, still an issue** or the reply buttons' own **five-minute timeout** leads to the same open-case update as **Need support**.
+
+Verified canvas edges: start-1 → node_5. Need support → node_2 → node_3 → node_11 → node_4. Confirm resolution → node_6 → node_8; user replied → node_7; no reply → node_11. Yes → node_10 → node_9 (End Chat); No and button timeout → node_11.
 
 The open-case update sets **Case status** to `Open — pending human review` and **Follow-up status** to `Awaiting support review`, then routes to the workspace owner. The delay itself sends no reminder. No Resolution node writes a diagnosis, category or Case ID.
 
